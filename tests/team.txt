@@ -1,0 +1,17 @@
+# agent  id  action    units
+writer   1   allocate  600
+critic   1   allocate  500  # only 400 left
+critic   1   allocate  400
+writer   2   reserve   250
+critic   2   reserve   400
+writer   3   reserve   100  # already busy
+writer   2   settle    251  # over the reservation
+writer   2   settle    180  # release 70
+writer   2   settle    180  # duplicate invoice
+critic   2   cancel    0
+critic   2   settle    30   # late invoice
+writer   3   reclaim   420
+critic   3   allocate  420
+critic   4   reserve   820
+critic   2   cancel    0    # stale cancellation
+critic   4   settle    820

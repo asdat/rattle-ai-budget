@@ -1,0 +1,16 @@
+writer 1 allocate ok pool=400 free=600 held=0 spent=0 last=1
+critic 1 allocate deny pool=400 free=0 held=0 spent=0 last=0
+critic 1 allocate ok pool=0 free=400 held=0 spent=0 last=1
+writer 2 reserve ok pool=0 free=350 held=250 spent=0 last=2
+critic 2 reserve ok pool=0 free=0 held=400 spent=0 last=2
+writer 3 reserve deny pool=0 free=350 held=250 spent=0 last=2
+writer 2 settle deny pool=0 free=350 held=250 spent=0 last=2
+writer 2 settle ok pool=0 free=420 held=0 spent=180 last=2
+writer 2 settle deny pool=0 free=420 held=0 spent=180 last=2
+critic 2 cancel ok pool=0 free=400 held=0 spent=0 last=2
+critic 2 settle deny pool=0 free=400 held=0 spent=0 last=2
+writer 3 reclaim ok pool=420 free=0 held=0 spent=180 last=3
+critic 3 allocate ok pool=0 free=820 held=0 spent=0 last=3
+critic 4 reserve ok pool=0 free=0 held=820 spent=0 last=4
+critic 2 cancel deny pool=0 free=0 held=820 spent=0 last=4
+critic 4 settle ok pool=0 free=0 held=0 spent=820 last=4

@@ -1,0 +1,33 @@
+source_contracts UNSAT
+overflow_or_missing_return UNSAT
+admission UNSAT
+exact_effects UNSAT
+atomic_rejection UNSAT
+ranges UNSAT
+conservation UNSAT
+pool_isolation UNSAT
+exact_charge UNSAT
+reserve UNSAT
+settlement UNSAT
+cancellation UNSAT
+reservation_binding UNSAT
+freshness UNSAT
+no_replay_induction UNSAT
+global_induction UNSAT
+release_available UNSAT
+source_equals_mir UNSAT
+team replay passed
+limits replay passed
+Detected no_replay_induction id > last
+Detected reservation_binding id == last
+Detected overflow_or_missing_return amount <= pool &&
+Detected overflow_or_missing_return spent <= u64::MAX - amount
+Detected conservation pool - amount
+Detected conservation pool + amount
+Detected reserve free - amount, amount
+Detected exact_charge spent + amount, id
+Detected settlement free + held - amount
+Detected cancellation free + held, 0
+Detected admission kind == 5 && amount == 0
+Detected release_available amount <= held
+Detected atomic_rejection spent, last, 0
