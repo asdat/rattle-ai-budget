@@ -1,0 +1,43 @@
+// One shared pool and the selected agent's available, reserved and spent units.
+// A positive hold locks this agent to its reservation ID until settled or cancelled.
+// Kinds: 1 allocate, 2 return funds, 3 reserve, 4 settle actual cost, 5 cancel.
+#[total]
+pub fn step(
+    pool: u64, free: u64, held: u64, spent: u64, last: u64,
+    id: u64, kind: u64, amount: u64,
+) -> (u64, u64, u64, u64, u64, u64)
+    ensures { result.0 + result.1 + result.2 + result.3 ≡ pool + free + held + spent }
+    ensures status { result.5 ≤ 1 }
+    ensures atomic { result.5 ≡ 0 → (result.0 ≡ pool) × (result.1 ≡ free) × (result.2 ≡ held) × (result.3 ≡ spent) × (result.4 ≡ last) }
+    ensures monotone { (spent ≤ result.3) × (last ≤ result.4) }
+    ensures fresh { result.5 ≡ 1 → held ≡ 0 → last < id }
+    ensures match_hold { result.5 ≡ 1 → 0 < held → (id ≡ last) × (0 < id) × (result.2 ≡ 0) × (4 ≤ kind) × (kind ≤ 5) }
+    ensures allocate { result.5 ≡ 1 → kind ≡ 1 → (result.0 + amount ≡ pool) × (result.1 ≡ free + amount) }
+    ensures reclaim { result.5 ≡ 1 → kind ≡ 2 → (result.0 ≡ pool + amount) × (result.1 + amount ≡ free) }
+    ensures reserve { result.5 ≡ 1 → kind ≡ 3 → (result.1 + amount ≡ free) × (result.2 ≡ amount) × (0 < amount) }
+    ensures settle { result.5 ≡ 1 → kind ≡ 4 → (amount ≤ held) × (result.3 ≡ spent + amount) × (result.1 + amount ≡ free + held) }
+    ensures cancel { result.5 ≡ 1 → kind ≡ 5 → (result.1 ≡ free + held) × (result.3 ≡ spent) }
+    ensures commit { result.5 ≡ 1 → result.4 ≡ id }
+{
+    let reject = (pool, free, held, spent, last, 0);
+    if held == 0 && id > last && amount > 0 {
+        if kind == 1 && amount <= pool && free <= u64::MAX - amount {
+            return (pool - amount, free + amount, 0, spent, id, 1);
+        }
+        if kind == 2 && amount <= free && pool <= u64::MAX - amount {
+            return (pool + amount, free - amount, 0, spent, id, 1);
+        }
+        if kind == 3 && amount <= free {
+            return (pool, free - amount, amount, spent, id, 1);
+        }
+    }
+    if held > 0 && id == last && id > 0 && free <= u64::MAX - held {
+        if kind == 4 && amount <= held && spent <= u64::MAX - amount {
+            return (pool, free + held - amount, 0, spent + amount, id, 1);
+        }
+        if kind == 5 && amount == 0 {
+            return (pool, free + held, 0, spent, id, 1);
+        }
+    }
+    reject
+}
